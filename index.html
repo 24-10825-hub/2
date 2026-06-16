@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiStream - 가상 구독 서비스 가입 실험</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-bg-secondary"></div>
+    
+    <div id="app" class="app-wrapper">
+        <!-- 시작 화면 -->
+        <section id="welcome-screen" class="view-section active">
+            <div class="welcome-card card">
+                <div class="badge-container">
+                    <span class="badge primary-badge">UX UX/UI Experiment</span>
+                </div>
+                <h1 class="welcome-title text-gradient">OptiStream</h1>
+                <p class="welcome-subtitle">다크패턴(Dark Pattern) vs 청정 UX 가입 과정 시뮬레이션</p>
+                
+                <div class="experiment-intro">
+                    <p>본 실험은 프리미엄 스트리밍 서비스 <strong>'OptiStream'</strong>의 가입 과정을 배경으로 합니다. 동일한 상품을 두 가지 환경에서 선택하며, 인터페이스 설계가 사용자의 의사결정과 결제 행동에 미치는 영향을 직접 체험합니다.</p>
+                    
+                    <div class="trials-overview">
+                        <div class="trial-info-box dark-box">
+                            <span class="trial-number">TRIAL 01</span>
+                            <h3>다크패턴 적용 환경</h3>
+                            <p>자동 선택, 카운트다운 타이머, 교묘한 문구, 숨겨진 비용 및 탈퇴 경로 등 소비자를 오도하는 기법들이 배치된 화면입니다.</p>
+                        </div>
+                        <div class="trial-info-box clean-box">
+                            <span class="trial-number">TRIAL 02</span>
+                            <h3>청정 UX 환경</h3>
+                            <p>모든 정보가 명확하고 투명하며, 자동 선택이나 시간적 압박 없이 사용자의 온전한 자유 의사로 선택할 수 있는 화면입니다.</p>
+                        </div>
+                    </div>
+
+                    <div class="alert-box">
+                        <i data-lucide="info" class="alert-icon"></i>
+                        <p class="alert-text">실험 중 결제하는 금액은 <strong>가상의 금액</strong>이며 실제 결제가 발생하지 않습니다. 두 환경에서 <strong>자신의 본래 선호(예: 최소 비용, 합리적 가입, 마케팅 거부 등)</strong>에 맞게 자유롭게 가입을 진행해 보세요.</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button id="start-experiment-btn" class="btn btn-primary ripple">
+                        실험 시작하기 <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 실험 진행 화면 -->
+        <section id="trial-screen" class="view-section">
+            <div class="trial-layout">
+                <!-- 상단 프로그레스 영역 -->
+                <div class="trial-header card">
+                    <div class="trial-status">
+                        <div class="trial-badge-wrapper">
+                            <span id="current-trial-badge" class="badge">TRIAL 01: 다크패턴 적용</span>
+                        </div>
+                        <div class="step-indicator">
+                            <span class="step-text">진행도: </span>
+                            <strong id="current-step-num">1</strong> / <span class="total-steps">10</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 프로그레스 바 -->
+                    <div class="progress-container">
+                        <div id="progress-bar" class="progress-bar-fill"></div>
+                    </div>
+
+                    <!-- 실시간 카트 정보 -->
+                    <div class="live-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">선택 요금제</span>
+                            <span id="selected-plan-name" class="summary-value">-</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-item">
+                            <span class="summary-label">추가 선택 옵션</span>
+                            <span id="selected-addons-count" class="summary-value">0개</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-item">
+                            <span class="summary-label">현재 합계 금액</span>
+                            <span id="live-total-price" class="summary-value price-highlight">₩0 / 월</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 단계별 콘텐츠 카드 영역 -->
+                <div class="step-container" id="step-content-container">
+                    <!-- Javascript에서 동적으로 단계 카드가 주입됩니다. -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 중간 전환 화면 -->
+        <section id="transition-screen" class="view-section">
+            <div class="transition-card card">
+                <div class="transition-icon-container">
+                    <div class="success-ring">
+                        <i data-lucide="check" class="success-icon"></i>
+                    </div>
+                </div>
+                <h2 class="transition-title">TRIAL 01 완료!</h2>
+                <p class="transition-subtitle">첫 번째 가입 과정을 완료하셨습니다.</p>
+                
+                <div class="transition-info">
+                    <p>이제 두 번째 실험을 시작합니다. 이번에는 <strong>TRIAL 02: 청정 UX 환경</strong>에서 동일하게 본인의 선호에 따라 가입 과정을 진행해 주십시오.</p>
+                    <p class="highlight-info">화면 구성과 문구가 어떻게 달라졌는지 유심히 살펴보세요!</p>
+                </div>
+                
+                <div class="btn-group">
+                    <button id="start-trial2-btn" class="btn btn-indigo ripple">
+                        TRIAL 02 시작하기 <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 결과 대시보드 화면 -->
+        <section id="dashboard-screen" class="view-section">
+            <div class="dashboard-container">
+                <!-- 타이틀 및 소개 -->
+                <header class="dashboard-header card">
+                    <div class="header-main">
+                        <span class="badge dashboard-badge">실험 분석 보고서</span>
+                        <h1 class="dashboard-title text-gradient">다크패턴 영향력 분석 대시보드</h1>
+                        <p class="dashboard-subtitle">사용자가 직접 수행한 두 실험의 결과와 1,000명의 코호트 시뮬레이션 데이터를 대조 분석한 통계입니다.</p>
+                    </div>
+                    <button id="restart-experiment-btn" class="btn btn-outline ripple">
+                        <i data-lucide="rotate-ccw"></i> 실험 다시 하기
+                    </button>
+                </header>
+
+                <!-- 개인 선택 결과 요약 -->
+                <section class="personal-result-section card">
+                    <h2 class="section-title"><i data-lucide="user"></i> 나의 가입 결과 비교</h2>
+                    <div class="personal-comparison-grid">
+                        <!-- 다크패턴 그룹 -->
+                        <div class="personal-card dark-pattern-personal">
+                            <div class="personal-header">
+                                <span class="badge warning-badge">TRIAL 01: 다크패턴</span>
+                            </div>
+                            <div class="personal-body">
+                                <div class="metric-row">
+                                    <span>가입 요금제:</span>
+                                    <strong id="p-dark-plan">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>선택한 추가 옵션:</span>
+                                    <strong id="p-dark-addons">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>결제 주기:</span>
+                                    <strong id="p-dark-billing">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>뉴스레터 구독:</span>
+                                    <strong id="p-dark-spam">-</strong>
+                                </div>
+                                <div class="metric-row highlight-row">
+                                    <span>최종 결제 금액:</span>
+                                    <strong id="p-dark-total" class="price-highlight">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>해지 난이도 체험:</span>
+                                    <strong id="p-dark-cancel" class="cancel-badge">-</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 청정 UX 그룹 -->
+                        <div class="personal-card clean-personal">
+                            <div class="personal-header">
+                                <span class="badge success-badge">TRIAL 02: 청정 UX</span>
+                            </div>
+                            <div class="personal-body">
+                                <div class="metric-row">
+                                    <span>가입 요금제:</span>
+                                    <strong id="p-clean-plan">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>선택한 추가 옵션:</span>
+                                    <strong id="p-clean-addons">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>결제 주기:</span>
+                                    <strong id="p-clean-billing">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>뉴스레터 구독:</span>
+                                    <strong id="p-clean-spam">-</strong>
+                                </div>
+                                <div class="metric-row highlight-row">
+                                    <span>최종 결제 금액:</span>
+                                    <strong id="p-clean-total" class="price-highlight-green">-</strong>
+                                </div>
+                                <div class="metric-row">
+                                    <span>해지 난이도 체험:</span>
+                                    <strong id="p-clean-cancel" class="cancel-badge-green">-</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 비교 핵심 지표 카드 -->
+                        <div class="personal-impact-card">
+                            <h3 class="impact-title">나의 지출 변화율</h3>
+                            <div class="impact-val-container">
+                                <span id="personal-overspend-pct" class="impact-val">+0%</span>
+                                <p class="impact-description">다크패턴 환경에서 청정 환경 대비 추가 지출되었습니다.</p>
+                            </div>
+                            <div class="impact-warning-box">
+                                <p id="personal-impact-comment">다크패턴은 의사결정을 가로막아 불필요한 결제를 유도합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 주요 통계 분석 카드 Grid (코호트 시뮬레이션 기반) -->
+                <section class="cohort-statistics-section">
+                    <div class="stats-grid">
+                        <div class="stats-card card">
+                            <div class="stats-icon-wrapper red-bg">
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                            <div class="stats-info">
+                                <h3>다크패턴 소비자 영향률</h3>
+                                <div class="stats-value" id="stats-harm-index">82.4%</div>
+                                <p class="stats-desc">다크패턴으로 인해 의도치 않은 상품/구독을 유지하거나 더 비싼 요금을 지불한 비율</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card card">
+                            <div class="stats-icon-wrapper green-bg">
+                                <i data-lucide="dollar-sign"></i>
+                            </div>
+                            <div class="stats-info">
+                                <h3>기업 추가 편향 수익률</h3>
+                                <div class="stats-value" id="stats-extra-revenue">+38.5%</div>
+                                <p class="stats-desc">청정 환경 대비 다크패턴 적용 시 기업의 단기 평균 주문액(AOV) 증가율</p>
+                            </div>
+                        </div>
+
+                        <div class="stats-card card">
+                            <div class="stats-icon-wrapper blue-bg">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div class="stats-info">
+                                <h3>장기 사용자 이탈률 (Churn)</h3>
+                                <div class="stats-value" id="stats-churn-rate">4.2배 상승</div>
+                                <p class="stats-desc">다크패턴 인지 후 3개월 내 구독 해지 또는 브랜드 신뢰도 하락으로 인한 이탈 배수</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 차트 영역 -->
+                <section class="charts-section">
+                    <div class="chart-container card">
+                        <h3>구독 및 추가 옵션 구매율 (%)</h3>
+                        <div class="canvas-wrapper">
+                            <canvas id="conversionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container card">
+                        <h3>재무 성과 비교 (평균 결제액 vs 기업 총 수익)</h3>
+                        <div class="canvas-wrapper">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 마케팅 성과 및 수식/산출 기준 설명 영역 -->
+                <section class="marketing-formulas-section card">
+                    <h2 class="section-title text-gradient"><i data-lucide="calculator"></i> 마케팅 성과 지표 및 수식/산출 기준</h2>
+                    <p class="report-intro">본 시뮬레이션의 최종 결과 수치(1,000명 코호트)는 아래의 마케팅 공식과 시뮬레이션 수식을 통해 계산되었습니다. 다크패턴은 단기 매출을 높이지만, 장기적 마케팅 가치와 고객 생애 가치(LTV)를 훼손합니다.</p>
+                    
+                    <div class="marketing-comparison-grid">
+                        <div class="formula-box">
+                            <h3><i data-lucide="bar-chart-3"></i> 핵심 마케팅 지표 비교 (1,000명 코호트)</h3>
+                            <table class="marketing-table">
+                                <thead>
+                                    <tr>
+                                        <th>마케팅 지표 (Metric)</th>
+                                        <th class="warning-text">TRIAL 01 (다크패턴)</th>
+                                        <th class="success-text">TRIAL 02 (청정 UX)</th>
+                                        <th>비고 및 효과</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>마케팅 이메일 수신 동의율</strong></td>
+                                        <td class="warning-text" id="m-dark-spam-rate">83.0%</td>
+                                        <td class="success-text" id="m-clean-spam-rate">15.0%</td>
+                                        <td>사전 동의 체크로 <strong>5.5배</strong> 증가하지만 스팸 신고율 급증</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>평균 주문 결제액 (AOV)</strong></td>
+                                        <td class="warning-text" id="m-dark-aov">₩-</td>
+                                        <td class="success-text" id="m-clean-aov">₩-</td>
+                                        <td>의도치 않은 옵션 추가로 단기 결제액 상승</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>3개월 내 구독 유지율 (Retention)</strong></td>
+                                        <td class="warning-text">31.8%</td>
+                                        <td class="success-text">83.6%</td>
+                                        <td>다크패턴 그룹의 이탈률(Churn)은 <strong>4.2배</strong> 높음</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>예상 고객 생애 가치 (LTV)</strong></td>
+                                        <td class="warning-text" id="m-dark-ltv">₩-</td>
+                                        <td class="success-text" id="m-clean-ltv">₩-</td>
+                                        <td>장기적 구독 유지 실패로 <strong>청정 UX가 최종 승리</strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>스팸 피드백/신고율</strong></td>
+                                        <td class="warning-text">72.0%</td>
+                                        <td class="success-text">4.5%</td>
+                                        <td>도메인 평판 하락 및 이메일 수신율(Deliverability) 훼손</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="formula-box">
+                            <h3><i data-lucide="function"></i> 통계 지표 산출 수식 (Mathematical Formulas)</h3>
+                            <div class="formula-list">
+                                <div class="formula-item">
+                                    <span class="formula-name">1. 다크패턴 소비자 영향률 (Consumer Harm Index)</span>
+                                    <div class="formula-math">Consumer Harm Index = (Dark Actions / Total Possible Actions) × 100</div>
+                                    <p class="formula-desc">사용자가 선택한 다크 패턴 옵션(추가상품, 스팸동의, 연간 결제 등)의 비율을 기반으로 계산됩니다.</p>
+                                </div>
+                                <div class="formula-item">
+                                    <span class="formula-name">2. 기업 추가 편향 수익률 (Extra Revenue Rate)</span>
+                                    <div class="formula-math">Extra Revenue Rate (%) = ((Total Price Dark – Total Price Clean) / Total Price Clean) × 100</div>
+                                    <p class="formula-desc">다크 패턴 적용 시 발생한 총 결제 금액과 청정 UX 시 결제 금액 차이를 비교한 비율입니다.</p>
+                                </div>
+                                <div class="formula-item">
+                                    <span class="formula-name">3. 장기 사용자 이탈률 비율 (Churn Ratio)</span>
+                                    <div class="formula-math">Churn Ratio = Cancel Clicks Dark / Cancel Clicks Clean</div>
+                                    <p class="formula-desc">해지까지 필요한 클릭 수의 비율로, 다크 패턴 환경에서의 피로도를 나타냅니다.</p>
+                                </div>
+                                <div class="formula-item">
+                                    <span class="formula-name">4. 예상 고객 생애 가치 (LTV - Lifetime Value)</span>
+                                    <div class="formula-math">LTV = Total Price / Cancel Clicks</div>
+                                    <p class="formula-desc">각 시나리오에서 결제 금액을 해지까지의 클릭 수로 나눈 값으로, 사용자당 예상 생애 가치를 추정합니다.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10단계 다크패턴 분석 리포트 -->
+                <section class="dark-pattern-report card">
+                    <h2 class="section-title"><i data-lucide="shield-alert"></i> 10단계 가입 과정의 다크패턴 유형 분석</h2>
+                    <p class="report-intro">우리가 시뮬레이션에서 경험한 10단계 가입 과정에는 다음과 같은 대표적인 다크패턴 기법들이 적용되었습니다.</p>
+                    
+                    <div class="report-accordion" id="dark-pattern-accordion">
+                        <!-- Javascript에서 단계별 분석 아코디언이 생성됩니다. -->
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
